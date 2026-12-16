@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프랜솔 수발주 시연</title>
+<meta name="claude:search" content="프랜차이즈 가맹점이 앱에서 식자재 발주를 요청하고 가맹본부가 웹에서 취합·승인·출고하는 수발주 프로그램 시연 페이지입니다. 왼쪽에는 휴대폰 모양의 가맹점 앱, 오른쪽에는 본부 관리자 화면이 있어 직원 작성, 점주 확정, 본부 승인, 출고, 입고 확인, 클레임, 공급가 변경 공지 흐름을 직접 눌러 볼 수 있습니다. 발주 시스템, 주문 관리, 프로토타입.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#0b0b0d);--card:light-dark(#fff,#18181b);--ink:light-dark(#11181c,#ecedee);--mute:light-dark(#71717a,#a1a1aa);--line:light-dark(#e4e4e7,#2c2c31);--soft:light-dark(#f4f4f5,#232327);--pri:#006fee;--pri-s:light-dark(#e6f1fe,#0b2a4f);--ok:#17c964;--ok-s:light-dark(#e8faf0,#0b3320);--warn:#c4841d;--warn-s:light-dark(#fefce8,#3a2a08);--bad:#f31260;--bad-s:light-dark(#fee7ef,#3d0c1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.btn{min-height:40px;padding:0 16px;border-radius:12px;font-weight:600;background:var(--soft)}
+.btn.p{background:var(--pri);color:#fff}.btn.d{background:var(--bad-s);color:var(--bad)}.btn.ok{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.c-gray{background:var(--soft);color:var(--mute)}.c-warn{background:var(--warn-s);color:var(--warn)}.c-pri{background:var(--pri-s);color:var(--pri)}.c-ok{background:var(--ok-s);color:#12a150}.c-bad{background:var(--bad-s);color:var(--bad)}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#003a7d;color:#fff;padding:20px max(4vw,16px) 0}
+header .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;max-width:1400px;margin:auto}
+header h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.1;font-weight:800}
+header p{margin:6px 0 0;color:#cfe2ff;max-width:62ch}
+header .reset{background:rgba(255,255,255,.14);color:#fff}
+.steps{display:flex;gap:6px;overflow-x:auto;max-width:1400px;margin:18px auto 0;padding-bottom:16px}
+.steps div{flex:1 0 150px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;color:#e6f1fe}
+.steps b{display:block;color:#fff;font-size:15px}
+.steps .now{background:#fff;color:#003a7d}.steps .now b{color:#003a7d}
+.views{display:none;gap:6px;max-width:1400px;margin:auto;padding:0 0 12px}
+.views button{flex:1;min-height:44px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:700}
+.views .on{background:#fff;color:#003a7d}
+@media(max-width:1099px){.views{display:flex}}
+</style>
+<header>
+  <div class="top">
+    <div>
+      <h1>프랜솔 수발주 시연</h1>
+      <p>가맹점이 앱으로 발주를 요청하고, 본부가 웹에서 모아 승인하고 출고하는 흐름을 직접 눌러 보세요. 한쪽에서 누르면 다른 쪽에 바로 반영돼요.</p>
+    </div>
+    <button class="btn reset" id="reset">처음부터 다시</button>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="views" id="views"><button data-v="app" class="on">가맹점 앱</button><button data-v="web">본부 웹</button></div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:420px minmax(0,1fr);gap:24px;max-width:1400px;margin:0 auto;padding:24px max(2vw,16px) 40px;align-items:start}
+@media(max-width:1099px){main{grid-template-columns:minmax(0,1fr)}main.show-app #web,main.show-web #appwrap{display:none}}
+.note{font-size:13px;color:var(--mute);margin:8px 4px 0}
+#appwrap{position:sticky;top:12px}
+@media(max-width:1099px){#appwrap{position:static;display:flex;flex-direction:column;align-items:center}}
+.phone{width:min(400px,100%);height:min(820px,calc(100vh - 60px));min-height:620px;background:var(--card);border:10px solid #18181b;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px -24px rgba(0,30,80,.45)}
+.sbar{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:13px;font-weight:700}
+.ahead{padding:6px 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.ahead h2{margin:0;font-size:19px;flex:1}
+.role{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.role button{padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;color:var(--mute);min-height:32px}
+.role .on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.abody{flex:1;overflow-y:auto;padding:12px 14px 16px}
+.tabs6{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);padding:6px 4px 14px}
+.tabs6 span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute)}
+.tabs6 i{width:22px;height:22px;border-radius:7px;background:var(--soft)}
+.tabs6 .on{color:var(--pri);font-weight:700}.tabs6 .on i{background:var(--pri)}
+.banner{border-radius:14px;padding:12px 14px;background:var(--pri-s);margin-bottom:10px}
+.banner b{display:block}
+.notice>b{display:block}
+.notice{border:1px solid var(--warn);background:var(--warn-s);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{min-height:38px;border-radius:10px;font-weight:700;color:var(--mute)}
+.seg .on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.cats button{flex:none;padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;min-height:34px}
+.cats .on{background:var(--ink);color:var(--card)}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .nm{flex:1}
+.item .nm b{display:block;font-weight:600}
+.item small{color:var(--mute);font-size:13px}
+.qty{display:flex;align-items:center;gap:2px;background:var(--soft);border-radius:10px}
+.qty button{width:34px;height:34px;font-size:18px;font-weight:700}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.cartbar{position:sticky;bottom:-16px;margin:12px -14px -16px;padding:12px 14px 16px;background:var(--card);border-top:1px solid var(--line)}
+.sum{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.sum.t{color:var(--ink);font-weight:800;font-size:17px;margin:2px 0 8px}
+.ord{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--card)}
+.ord .r{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tl{list-style:none;padding:0;margin:10px 0}
+.tl li{position:relative;padding:0 0 12px 20px;font-size:14px}
+.tl li::before{content:"";position:absolute;left:4px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--pri)}
+.tl li::after{content:"";position:absolute;left:7px;top:17px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.back{font-weight:700;color:var(--pri);padding:4px 0;min-height:36px}
+.lines{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.lines td{padding:6px 0;border-bottom:1px solid var(--line)}.lines td:last-child{text-align:right}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts .btn{flex:1}
+.empty{text-align:center;color:var(--mute);padding:36px 10px}
+label.f{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.req{color:var(--bad)}
+.toastbox{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:9;max-width:min(360px,calc(100vw - 32px))}
+.toast{background:#11181c;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast b{color:#9ecbff}
+</style>
+<main id="main" class="show-app">
+  <div id="appwrap">
+    <div class="phone">
+      <div class="sbar"><span>9:41</span><span>강남역점</span></div>
+      <div class="ahead"><h2>발주</h2><div class="role" id="role"><button data-role="staff">직원</button><button data-role="owner">점주</button></div></div>
+      <div class="abody" id="app"></div>
+      <div class="tabs6"><span><i></i>홈</span><span><i></i>공지</span><span class="on"><i></i>발주</span><span><i></i>교육</span><span><i></i>매뉴얼</span><span><i></i>MY</span></div>
+    </div>
+    <p class="note">가맹점 앱 · 매장, 품목, 가격, 다른 매장의 발주는 시연용 예시예요.</p>
+  </div>
+
+<style>
+#web{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:180px minmax(0,1fr);min-height:760px}
+@media(max-width:760px){#web{grid-template-columns:minmax(0,1fr)}}
+.side{background:light-dark(#fafafa,#121215);border-right:1px solid var(--line);padding:16px 10px}
+.side b{display:block;padding:4px 10px 12px;font-size:15px}
+.side button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:10px;border-radius:10px;font-weight:600;color:var(--mute);min-height:44px}
+.side .on{background:var(--pri-s);color:var(--pri)}
+.side .dot{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;display:grid;place-items:center}
+@media(max-width:760px){.side{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.side b{display:none}.side button{flex:none;width:auto}}
+.wbody{padding:20px clamp(14px,2vw,28px)}
+.wbody h3{margin:0 0 4px;font-size:24px}
+.wsub{color:var(--mute);margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--soft);border-radius:14px;padding:12px 14px}
+.kpi span{font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:28px;line-height:1.2}
+.kpi.hot{background:var(--pri);color:#fff}.kpi.hot span{color:#cfe2ff}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tbar .sp{flex:1}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table.g{width:100%;border-collapse:collapse;font-size:14px}
+table.g th{background:var(--soft);text-align:left;font-weight:600;color:var(--mute);padding:10px 12px;white-space:nowrap}
+table.g td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+table.g td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.g input[type=checkbox]{width:18px;height:18px}
+table.g input[type=number]{width:80px;padding:4px 8px}
+.rowbtn{display:flex;gap:6px}.rowbtn .btn{min-height:34px;padding:0 12px;font-size:14px}
+.sub{background:var(--soft)}.sub td{font-size:13px;color:var(--mute)}
+.hist{font-size:13px;color:var(--mute)}
+.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:8}
+.modal{background:var(--card);border-radius:18px;padding:20px;width:min(460px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal h4{margin:0 0 6px;font-size:19px}
+</style>
+  <section id="web">
+    <nav class="side" id="side"></nav>
+    <div class="wbody" id="wb"></div>
+  </section>
+</main>
+<div class="toastbox" id="toasts"></div>
+<div id="modal"></div>
+
+<script>
+{
+const KEY='fransol-ordering-demo-v1';
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const day=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`};
+const stamp=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const MIN=100000;
+const ST={draft:['작성중','c-gray'],wait:['점주 확인 대기','c-warn'],req:['요청','c-pri'],ok:['승인','c-pri'],no:['반려','c-bad'],ship:['출고','c-pri'],done:['입고 완료','c-ok'],cancel:['취소','c-bad']};
+const chip=s=>`<span class="chip ${ST[s][1]}">${ST[s][0]}</span>`;
+
+function seed(){
+  const items=[
+    ['i1','양파 (국내산)','냉장','10kg',18500,0,'필수'],['i2','대파','냉장','1kg',4200,0,'권장'],['i3','돈육 앞다리','냉장','2kg',23800,0,'필수'],
+    ['i4','시그니처 소스','상온','1.8L',15400,1,'필수'],['i5','냉동 만두','냉동','1kg',9900,1,'권장'],['i6','튀김유','상온','18L',52000,1,'자율'],
+    ['i7','쌀 (20kg)','상온','20kg',62000,0,'자율'],['i8','포장 용기 (중)','소모품','100개',12500,1,'필수'],['i9','물티슈','소모품','400매',8800,1,'자율'],['i10','냉동 새우','냉동','1kg',17600,1,'권장']
+  ].map(([id,name,cat,unit,price,tax,kind])=>({id,name,cat,unit,price,tax:!!tax,kind,hist:[{d:'11/02',price,why:'분기 공급가 확정'}]}));
+  const L=(id,q)=>{const it=items.find(i=>i.id===id);return{id,name:it.name,unit:it.unit,price:it.price,tax:it.tax,qty:q,ship:q}};
+  const o=(no,store,status,lines,hist)=>({no,store,status,lines,hist,by:'점주'});
+  return{
+    role:'staff',seg:'items',cat:'전체',view:null,cart:{i1:2,i4:1},hq:'collect',sel:{},open:{},step:0,
+    items,
+    notices:[{id:'n1',itemId:'i2',old:3900,now:4200,from:day(3),why:'산지 기상 악화로 매입가 7% 상승',ack:false}],
+    claims:[],
+    orders:[
+      o('A-1031','홍대입구점','req',[L('i1',3),L('i3',2),L('i8',2)],[[day(0)+' 09:12','요청','점주']]),
+      o('A-1032','판교역점','req',[L('i4',4),L('i5',6),L('i6',1)],[[day(0)+' 09:40','요청','점주']]),
+      o('A-1033','성수점','ok',[L('i1',2),L('i7',2),L('i9',3)],[[day(0)+' 08:55','요청','점주'],[day(0)+' 10:02','승인','본부 발주담당']]),
+      o('A-1029','잠실새내점','ship',[L('i3',3),L('i10',2)],[[day(-1)+' 14:10','요청','점주'],[day(-1)+' 16:00','승인','본부 발주담당'],[day(0)+' 07:30','출고','물류센터']]),
+      o('A-1019','강남역점','done',[L('i1',2),L('i4',2),L('i8',1)],[[day(-3)+' 13:20','요청','점주'],[day(-3)+' 15:05','승인','본부 발주담당'],[day(-2)+' 07:10','출고','물류센터'],[day(-2)+' 11:30','입고 완료','점주']])
+    ],
+    seq:1034
+  };
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.items)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+function toast(who,msg){const t=document.createElement('div');t.className='toast';t.innerHTML=`<b>${esc(who)}</b> ${esc(msg)}`;$('toasts').append(t);setTimeout(()=>t.remove(),3800)}
+const ME='강남역점';
+const item=id=>S.items.find(i=>i.id===id);
+function totals(lines,key='qty'){let sup=0,vat=0;for(const l of lines){const a=l.price*l[key];sup+=a;if(l.tax)vat+=a*0.1}vat=Math.floor(vat);return{sup,vat,all:sup+vat}}
+const cartLines=()=>Object.entries(S.cart).filter(([,q])=>q>0).map(([id,q])=>{const it=item(id);return{id,name:it.name,unit:it.unit,price:it.price,tax:it.tax,qty:q,ship:q}});
+const mine=()=>S.orders.filter(o=>o.store===ME);
+function add(o,label,by){o.hist.push([stamp(),label,by])}
+
+/* ---------- steps ---------- */
+const STEPS=[['직원이 담기','품목을 담고 점주에게 확정 요청'],['점주가 확정','점주로 바꿔 발주 요청'],['본부가 승인','본부 웹 발주 취합에서 승인'],['본부가 출고','출고 관리에서 출고 처리'],['매장 입고 확인','앱에서 입고 확인·클레임']];
+function stepNow(){const o=mine().filter(o=>!['done','cancel','no'].includes(o.status)).pop();if(!o)return 0;return{wait:1,req:2,ok:3,ship:4}[o.status]??0}
+function drawSteps(){const n=stepNow();$('steps').innerHTML=STEPS.map((s,i)=>`<div class="${i===n?'now':''}"><b>${i+1}. ${s[0]}</b>${s[1]}</div>`).join('')}
+
+/* ---------- app ---------- */
+function drawApp(){
+  document.querySelectorAll('#role button').forEach(b=>b.classList.toggle('on',b.dataset.role===S.role));
+  const a=$('app');
+  if(S.view?.t==='order')return a.innerHTML=orderView(S.orders.find(o=>o.no===S.view.no));
+  if(S.view?.t==='claim')return a.innerHTML=claimForm(S.orders.find(o=>o.no===S.view.no));
+  const nt=S.notices.filter(n=>!n.ack);
+  let h=`<div class="banner"><b>오늘 15:00 마감 · ${day(1)} 도착</b><small>마감 후 요청은 다음 배송일로 넘어가요. 최소 주문 ${won(MIN)} (공급가액 기준)</small></div>`;
+  h+=nt.map(n=>{const it=item(n.itemId);return`<div class="notice"><b>공급가 변경 안내 · ${esc(it.name)}</b><div>${won(n.old)} → <b>${won(n.now)}</b> · ${esc(n.from)}부터</div><small>근거: ${esc(n.why)}</small><div class="acts">${S.role==='owner'?`<button class="btn p" data-act="ack" data-id="${n.id}">확인했습니다</button>`:`<small>점주가 확인해야 해요</small>`}</div></div>`}).join('');
+  h+=`<div class="seg"><button data-seg="items" class="${S.seg==='items'?'on':''}">품목 담기</button><button data-seg="orders" class="${S.seg==='orders'?'on':''}">내 발주 ${mine().filter(o=>['wait','req','ok','ship'].includes(o.status)).length||''}</button></div>`;
+  a.innerHTML=h+(S.seg==='items'?itemsView():ordersView());
+}
+function itemsView(){
+  const cats=['전체','냉장','냉동','상온','소모품'];
+  const list=S.items.filter(i=>S.cat==='전체'||i.cat===S.cat);
+  let h=`<div class="cats">${cats.map(c=>`<button data-cat="${c}" class="${S.cat===c?'on':''}">${c}</button>`).join('')}</div>`;
+  h+=list.map(i=>`<div class="item"><div class="nm"><b>${esc(i.name)} ${i.kind==='필수'?'<span class="chip c-warn">필수</span>':''}</b><small>${esc(i.unit)} · ${won(i.price)}${i.tax?'':' · 면세'}</small></div><div class="qty"><button aria-label="빼기" data-q="${i.id}" data-d="-1">−</button><span>${S.cart[i.id]||0}</span><button aria-label="더하기" data-q="${i.id}" data-d="1">+</button></div></div>`).join('');
+  const lines=cartLines(),t=totals(lines),short=t.sup<MIN;
+  h+=`<div class="cartbar">${lines.length?`<div class="sum"><span>공급가액</span><span>${won(t.sup)}</span></div><div class="sum"><span>부가세</span><span>${won(t.vat)}</span></div><div class="sum t"><span>합계 ${lines.length}품목</span><span>${won(t.all)}</span></div>${short?`<small style="color:var(--bad)">최소 주문 금액까지 ${won(MIN-t.sup)} 남았어요</small>`:''}<button class="btn p" style="width:100%;margin-top:6px" data-act="submit" ${short?'disabled':''}>${S.role==='staff'?'점주에게 확정 요청':'본부에 발주 요청'}</button>`:`<div class="empty" style="padding:8px">담은 품목이 없어요</div>`}</div>`;
+  return h;
+}
+function ordersView(){
+  const os=mine().slice().reverse();
+  if(!os.length)return`<div class="empty">아직 발주가 없어요</div>`;
+  return os.map(o=>{const t=totals(o.lines);return`<button class="ord" data-open="${o.no}"><div class="r"><b>${o.no}</b>${chip(o.status)}</div><div class="r"><small>${esc(o.lines[0].name)}${o.lines.length>1?` 외 ${o.lines.length-1}건`:''}</small><b>${won(t.all)}</b></div></button>`}).join('');
+}
+function orderView(o){
+  const key=['ship','done'].includes(o.status)?'ship':'qty',t=totals(o.lines,key);
+  let h=`<button class="back" data-act="back">← 내 발주</button><div class="r" style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:6px 0">${o.no}</h3>${chip(o.status)}</div>`;
+  if(o.reason)h+=`<div class="notice" style="border-color:var(--bad);background:var(--bad-s)"><b>반려 사유</b>${esc(o.reason)}</div>`;
+  h+=`<table class="lines">${o.lines.map(l=>`<tr><td>${esc(l.name)} <small style="color:var(--mute)">× ${key==='ship'&&l.ship!==l.qty?`${l.ship} (요청 ${l.qty})`:l.qty}</small></td><td>${won(l.price*l[key])}</td></tr>`).join('')}<tr><td>부가세</td><td>${won(t.vat)}</td></tr><tr><td><b>합계</b></td><td><b>${won(t.all)}</b></td></tr></table>`;
+  h+=`<ul class="tl">${o.hist.map(x=>`<li><b>${esc(x[1])}</b> <small style="color:var(--mute)">${esc(x[0])} · ${esc(x[2])}</small></li>`).join('')}</ul>`;
+  const cl=S.claims.filter(c=>c.no===o.no);
+  if(cl.length)h+=cl.map(c=>`<div class="notice" style="background:var(--soft);border-color:var(--line)"><b>클레임 · ${esc(c.type)} · ${esc(c.st)}</b><small>${esc(c.item)} · ${esc(c.memo)}</small>${c.reply?`<div><small>본부 답변: ${esc(c.reply)}</small></div>`:''}</div>`).join('');
+  const own=S.role==='owner';
+  let acts='';
+  if(o.status==='wait')acts=own?`<button class="btn" data-act="revert">되돌리기</button><button class="btn p" data-act="confirm">확정하고 요청</button>`:`<small>점주가 확정하면 본부로 요청돼요</small>`;
+  if(o.status==='req')acts=own?`<button class="btn d" data-act="cancel">요청 취소</button>`:`<small>본부 승인을 기다리는 중이에요</small>`;
+  if(o.status==='ship')acts=own?`<button class="btn" data-act="claim">클레임</button><button class="btn ok" data-act="recv">입고 확인</button>`:`<small>점주가 입고를 확인해요</small>`;
+  if(o.status==='done')acts=own?`<button class="btn" data-act="claim">클레임 접수</button>`:'';
+  return h+(acts?`<div class="acts">${acts}</div>`:'');
+}
+function claimForm(o){
+  return`<button class="back" data-act="back2">← ${o.no}</button><h3 style="margin:6px 0">클레임 접수</h3>
+  <label class="f" for="ct">유형</label><select id="ct"><option>누락</option><option>파손</option><option>품질 불량</option><option>수량 부족</option></select>
+  <label class="f" for="ci">품목</label><select id="ci">${o.lines.map(l=>`<option>${esc(l.name)}</option>`).join('')}</select>
+  <label class="f" for="cp">사진 <span class="req" id="cpreq">*1장 이상</span></label><input id="cp" type="file" accept="image/*">
+  <label class="f" for="cm">내용</label><textarea id="cm" rows="3" placeholder="상황을 적어 주세요"></textarea>
+  <p id="cerr" style="color:var(--bad);font-size:14px;margin:6px 0 0"></p>
+  <div class="acts"><button class="btn p" data-act="sendclaim">접수하기</button></div>`;
+}
+
+/* ---------- web ---------- */
+function drawWeb(){
+  const cnt={collect:S.orders.filter(o=>o.status==='req').length,ship:S.orders.filter(o=>o.status==='ok').length,items:0,claims:S.claims.filter(c=>c.st==='접수').length};
+  const nav=[['collect','발주 취합'],['ship','출고 관리'],['items','품목·가격'],['claims','클레임']];
+  $('side').innerHTML=`<b>샘플 외식 브랜드</b>`+nav.map(([k,n])=>`<button data-hq="${k}" class="${S.hq===k?'on':''}">${n}${cnt[k]?`<span class="dot">${cnt[k]}</span>`:''}</button>`).join('');
+  $('wb').innerHTML={collect:collect,ship:shipV,items:itemsW,claims:claimsW}[S.hq]();
+}
+function collect(){
+  const req=S.orders.filter(o=>o.status==='req'),all=S.orders.filter(o=>o.status!=='wait');
+  const amt=req.reduce((s,o)=>s+totals(o.lines).all,0);
+  let h=`<h3>발주 취합</h3><p class="wsub">${day(1)} 배송분 · 오늘 15:00 마감</p><div class="kpis"><div class="kpi hot"><span>승인 대기</span><b>${req.length}건</b></div><div class="kpi"><span>대기 금액</span><b>${won(amt)}</b></div><div class="kpi"><span>승인</span><b>${S.orders.filter(o=>o.status==='ok').length}건</b></div><div class="kpi"><span>반려</span><b>${S.orders.filter(o=>o.status==='no').length}건</b></div></div>`;
+  const nsel=req.filter(o=>S.sel[o.no]).length;
+  h+=`<div class="tbar"><button class="btn p" data-act="bulk" ${nsel?'':'disabled'}>선택 ${nsel}건 승인</button><span class="sp"></span><button class="btn" data-act="csv">엑셀용 표 복사</button></div>`;
+  h+=`<div class="tw"><table class="g"><thead><tr><th></th><th>발주번호</th><th>매장</th><th>품목</th><th>상태</th><th class="n">합계</th><th>처리</th></tr></thead><tbody>`;
+  for(const o of all.slice().reverse()){
+    const t=totals(o.lines);
+    h+=`<tr><td>${o.status==='req'?`<input type="checkbox" aria-label="${o.no} 선택" data-sel="${o.no}" ${S.sel[o.no]?'checked':''}>`:''}</td><td><button class="back" style="min-height:0" data-tog="${o.no}">${o.no}</button></td><td>${esc(o.store)}</td><td>${esc(o.lines[0].name)}${o.lines.length>1?` 외 ${o.lines.length-1}`:''}</td><td>${chip(o.status)}</td><td class="n">${won(t.all)}</td><td>${o.status==='req'?`<div class="rowbtn"><button class="btn p" data-ok="${o.no}">승인</button><button class="btn d" data-no="${o.no}">반려</button></div>`:''}</td></tr>`;
+    if(S.open[o.no])h+=`<tr class="sub"><td></td><td colspan="6">${o.lines.map(l=>`${esc(l.name)} × ${l.qty} · ${won(l.price*l.qty)}`).join(' / ')}${o.reason?` · 반려 사유: ${esc(o.reason)}`:''}</td></tr>`;
+  }
+  return h+`</tbody></table></div><p class="note">큰 표는 실제 개발 때 AG Grid로 만들어요. 이 시연에서는 파일 내려받기가 막혀 있어 표를 복사해 엑셀에 붙여 넣는 방식으로 대신했어요.</p>`;
+}
+function shipV(){
+  const ok=S.orders.filter(o=>o.status==='ok'),sh=S.orders.filter(o=>['ship','done'].includes(o.status));
+  let h=`<h3>출고 관리</h3><p class="wsub">승인된 발주의 출고 수량을 확인하고 출고 처리해요. 출고 수량은 요청 수량을 넘을 수 없어요.</p>`;
+  if(!ok.length)h+=`<div class="empty">출고할 발주가 없어요. 발주 취합에서 먼저 승인해 주세요.</div>`;
+  for(const o of ok){
+    h+=`<div class="tw" style="margin-bottom:12px"><table class="g"><thead><tr><th colspan="2">${o.no} · ${esc(o.store)}</th><th class="n">요청</th><th class="n">출고</th></tr></thead><tbody>${o.lines.map((l,i)=>`<tr><td colspan="2">${esc(l.name)} <small class="hist">${esc(l.unit)}</small></td><td class="n">${l.qty}</td><td class="n"><input type="number" min="0" max="${l.qty}" value="${l.ship}" aria-label="${esc(l.name)} 출고 수량" data-ship="${o.no}" data-i="${i}"></td></tr>`).join('')}<tr><td colspan="4" style="text-align:right"><button class="btn p" data-doship="${o.no}">출고 처리</button></td></tr></tbody></table></div>`;
+  }
+  if(sh.length)h+=`<h4 style="margin:20px 0 8px">출고 내역</h4><div class="tw"><table class="g"><thead><tr><th>발주번호</th><th>매장</th><th>상태</th><th class="n">출고 금액</th></tr></thead><tbody>${sh.slice().reverse().map(o=>`<tr><td>${o.no}</td><td>${esc(o.store)}</td><td>${chip(o.status)}</td><td class="n">${won(totals(o.lines,'ship').all)}</td></tr>`).join('')}</tbody></table></div>`;
+  return h;
+}
+function itemsW(){
+  let h=`<h3>품목·가격</h3><p class="wsub">필수 품목은 가맹계약서에 적힌 품목과 공급가 산정 방식에 맞아야 해요. 가격을 바꾸면 근거가 기록되고, 매장에 공지가 가서 점주 확인 기록이 남아요.</p>`;
+  h+=`<div class="tw"><table class="g"><thead><tr><th>품목</th><th>구분</th><th>분류</th><th class="n">공급가</th><th>과세</th><th>가격 이력</th><th></th></tr></thead><tbody>`;
+  h+=S.items.map(i=>`<tr><td><b>${esc(i.name)}</b><br><small class="hist">${esc(i.unit)}</small></td><td><span class="chip ${i.kind==='필수'?'c-warn':'c-gray'}">${i.kind}</span></td><td>${i.cat}</td><td class="n">${won(i.price)}</td><td>${i.tax?'과세':'면세'}</td><td class="hist">${i.hist.slice(-2).reverse().map(x=>`${esc(x.d)} ${won(x.price)} · ${esc(x.why)}`).join('<br>')}</td><td><button class="btn" style="min-height:34px" data-price="${i.id}">가격 변경</button></td></tr>`).join('');
+  h+=`</tbody></table></div>`;
+  const acks=S.notices.map(n=>`<tr><td>${esc(item(n.itemId).name)}</td><td class="n">${won(n.old)} → ${won(n.now)}</td><td>${esc(n.from)}</td><td>${n.ack?`<span class="chip c-ok">${esc(ME)} 확인 ${esc(n.ack)}</span>`:`<span class="chip c-warn">${esc(ME)} 미확인</span>`}</td></tr>`).join('');
+  return h+`<h4 style="margin:20px 0 8px">가격 변경 공지 · 매장 확인 기록</h4><div class="tw"><table class="g"><thead><tr><th>품목</th><th class="n">변경</th><th>적용일</th><th>확인</th></tr></thead><tbody>${acks}</tbody></table></div>`;
+}
+function claimsW(){
+  let h=`<h3>클레임</h3><p class="wsub">매장에서 접수한 누락·파손·품질 문제를 처리해요.</p>`;
+  if(!S.claims.length)return h+`<div class="empty">접수된 클레임이 없어요. 앱에서 출고된 발주에 클레임을 넣어 보세요.</div>`;
+  return h+`<div class="tw"><table class="g"><thead><tr><th>발주</th><th>매장</th><th>유형</th><th>품목·내용</th><th>사진</th><th>상태</th><th>처리</th></tr></thead><tbody>${S.claims.slice().reverse().map(c=>`<tr><td>${c.no}</td><td>${esc(c.store)}</td><td>${esc(c.type)}</td><td>${esc(c.item)}<br><small class="hist">${esc(c.memo)}</small></td><td>${c.photo?'첨부':'없음'}</td><td><span class="chip ${c.st==='접수'?'c-warn':c.st==='보상 처리'?'c-ok':'c-bad'}">${esc(c.st)}</span></td><td>${c.st==='접수'?`<div class="rowbtn"><button class="btn p" data-cl="${c.id}" data-r="보상 처리">보상</button><button class="btn d" data-cl="${c.id}" data-r="반려">반려</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- modal ---------- */
+function modal(html){$('modal').innerHTML=html?`<div class="modalbg" data-act="mclose"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`:'';const f=$('modal').querySelector('input,textarea,select');f&&f.focus()}
+
+/* ---------- draw & events ---------- */
+function draw(){drawSteps();drawApp();drawWeb();save()}
+let busy=false;
+function guard(fn){if(busy)return;busy=true;fn();setTimeout(()=>busy=false,400)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-act=mclose],input[type=checkbox]');if(!b)return;
+  const d=b.dataset;
+  if(d.act==='mclose'&&e.target===b)return modal('');
+  if(b.closest('#views')){document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));$('main').className='show-'+d.v;return}
+  if(b.id==='reset'){S=seed();modal('');toast('시연','처음 상태로 돌렸어요');return draw()}
+  if(d.role){S.role=d.role;return draw()}
+  if(d.seg){S.seg=d.seg;S.view=null;return draw()}
+  if(d.cat){S.cat=d.cat;return draw()}
+  if(d.q){S.cart[d.q]=Math.max(0,(S.cart[d.q]||0)+ +d.d);return draw()}
+  if(d.open){S.view={t:'order',no:d.open};return draw()}
+  if(d.hq){S.hq=d.hq;return draw()}
+  if(d.sel){S.sel[d.sel]=b.checked;return draw()}
+  if(d.tog){S.open[d.tog]=!S.open[d.tog];return draw()}
+  const O=no=>S.orders.find(o=>o.no===no);
+  const cur=()=>O(S.view.no);
+  switch(d.act){
+    case 'back':S.view=null;S.seg='orders';return draw();
+    case 'back2':S.view={t:'order',no:S.view.no};return draw();
+    case 'ack':{const n=S.notices.find(n=>n.id===d.id);n.ack=stamp();toast('앱','공급가 변경을 확인했어요. 본부에 기록이 남아요');return draw()}
+    case 'submit':return guard(()=>{const lines=cartLines();const no='A-'+(S.seq++);const own=S.role==='owner';
+      S.orders.push({no,store:ME,status:own?'req':'wait',lines,hist:[[stamp(),own?'요청':'작성 완료 · 점주 확인 요청',own?'점주':'직원']],by:own?'점주':'직원'});
+      S.cart={};S.seg='orders';S.view={t:'order',no};toast(own?'본부 웹':'앱',own?`새 발주 ${no} · ${ME}`:`${no}을 점주에게 보냈어요`);draw()});
+    case 'confirm':return guard(()=>{const o=cur();if(o.status!=='wait')return toast('앱','이미 처리된 발주예요');o.status='req';add(o,'요청','점주');toast('본부 웹',`새 발주 ${o.no} · ${ME}`);draw()});
+    case 'revert':{const o=cur();for(const l of o.lines)S.cart[l.id]=(S.cart[l.id]||0)+l.qty;S.orders=S.orders.filter(x=>x!==o);S.view=null;S.seg='items';toast('앱','장바구니로 되돌렸어요');return draw()}
+    case 'cancel':{const o=cur();if(o.status!=='req')return toast('앱','본부가 이미 처리해서 취소할 수 없어요');o.status='cancel';add(o,'취소','점주');toast('본부 웹',`${o.no} 발주가 취소됐어요`);return draw()}
+    case 'recv':{const o=cur();o.status='done';add(o,'입고 완료','점주');toast('본부 웹',`${o.no} 입고 완료`);return draw()}
+    case 'claim':S.view={t:'claim',no:S.view.no};return draw();
+    case 'sendclaim':{const type=$('ct').value,photo=$('cp').files.length>0,memo=$('cm').value.trim();
+      if(type!=='누락'&&!photo){$('cerr').textContent='누락이 아닌 클레임은 사진을 1장 이상 올려 주세요';return}
+      if(!memo){$('cerr').textContent='내용을 적어 주세요';return}
+      S.claims.push({id:'c'+Date.now(),no:S.view.no,store:ME,type,item:$('ci').value,memo,photo,st:'접수'});S.view={t:'order',no:S.view.no};toast('본부 웹',`클레임 접수 · ${ME} · ${type}`);return draw()}
+    case 'bulk':{let n=0;for(const o of S.orders)if(S.sel[o.no]&&o.status==='req'){o.status='ok';add(o,'승인','본부 발주담당');n++}S.sel={};toast('본부 웹',`${n}건을 승인했어요`);return draw()}
+    case 'csv':{const rows=[['발주번호','매장','상태','품목','수량','공급가','금액']];for(const o of S.orders)if(o.status!=='wait')for(const l of o.lines)rows.push([o.no,o.store,ST[o.status][0],l.name,l.qty,l.price,l.price*l.qty]);
+      navigator.clipboard?.writeText(rows.map(r=>r.join('\t')).join('\n')).then(()=>toast('본부 웹','표를 복사했어요. 엑셀에 붙여 넣으세요'),()=>toast('본부 웹','복사가 막혀 있어요'));return}
+    case 'reject':{const o=O(d.no),r=$('rr').value.trim();if(!r){$('rerr').textContent='반려 사유를 적어 주세요';return}if(o.status!=='req'){modal('');return toast('본부 웹','이미 처리된 발주예요')}o.status='no';o.reason=r;add(o,'반려','본부 발주담당');modal('');toast('앱',`${o.no} 반려 · ${r}`);return draw()}
+    case 'setprice':{const it=item(d.id),p=+$('np').value,w=$('nw').value.trim(),f=$('nf').value;
+      if(!(p>0)){$('perr').textContent='새 공급가를 적어 주세요';return}if(!w){$('perr').textContent='변경 근거는 꼭 적어야 해요';return}
+      S.notices.push({id:'n'+Date.now(),itemId:it.id,old:it.price,now:p,from:f,why:w,ack:false});it.hist.push({d:stamp().split(' ')[0],price:p,why:w});it.price=p;modal('');toast('앱',`공급가 변경 공지 · ${it.name}`);return draw()}
+  }
+  if(d.ok)return guard(()=>{const o=O(d.ok);if(o.status!=='req')return toast('본부 웹','이미 처리된 발주예요');o.status='ok';add(o,'승인','본부 발주담당');toast('앱',`${o.no} 발주가 승인됐어요`);draw()});
+  if(d.no)return modal(`<h4>${d.no} 반려</h4><p class="wsub">매장에 사유가 그대로 보여요.</p><label class="f" for="rr">반려 사유</label><textarea id="rr" rows="3"></textarea><p id="rerr" style="color:var(--bad);margin:6px 0 0"></p><div class="acts"><button class="btn" data-act="mclose2">닫기</button><button class="btn d" data-act="reject" data-no="${d.no}">반려하기</button></div>`);
+  if(d.act==='mclose2')return modal('');
+  if(d.doship)return guard(()=>{const o=O(d.doship);if(o.status!=='ok')return toast('본부 웹','이미 처리된 발주예요');o.status='ship';add(o,'출고','물류센터');toast('앱',`${o.no} 출고됐어요. 내일 도착 예정`);draw()});
+  if(d.price){const it=item(d.price);return modal(`<h4>${esc(it.name)} 가격 변경</h4><p class="wsub">현재 ${won(it.price)} · 바꾸면 매장에 공지가 가고 점주 확인 기록이 남아요.</p><label class="f" for="np">새 공급가 (원)</label><input id="np" type="number" min="0" value="${it.price}"><label class="f" for="nf">적용일</label><input id="nf" value="${day(7)}"><label class="f" for="nw">변경 근거 <span class="req">*</span></label><textarea id="nw" rows="2" placeholder="예: 산지 매입가 상승"></textarea><p id="perr" style="color:var(--bad);margin:6px 0 0"></p><div class="acts"><button class="btn" data-act="mclose2">닫기</button><button class="btn p" data-act="setprice" data-id="${it.id}">변경하고 공지</button></div>`)}
+  if(d.cl){const c=S.claims.find(c=>c.id===d.cl);c.st=d.r;c.reply=d.r==='보상 처리'?'다음 배송분에 재발송해 드려요':'출고 기록상 정상 출고로 확인됐어요';toast('앱',`클레임 ${d.r}`);return draw()}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.ship){const o=S.orders.find(o=>o.no===t.dataset.ship),l=o.lines[+t.dataset.i];let v=Math.floor(+t.value||0);if(v>l.qty){v=l.qty;toast('본부 웹','출고 수량은 요청 수량을 넘을 수 없어요')}if(v<0)v=0;l.ship=v;draw()}
+  if(t.id==='ct'){$('cpreq').textContent=t.value==='누락'?'(선택)':'*1장 이상'}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').innerHTML)modal('')});
+draw();
+}
+</script>
+</body>
+</html>
