@@ -7,8 +7,8 @@
 <meta name="claude:search" content="프랜차이즈 가맹점이 앱에서 식자재 발주를 요청하고 가맹본부가 웹에서 취합·승인·출고하는 수발주 프로그램 시연 페이지입니다. 매장 직원 앱, 점주 앱, 본부 관리자 웹 세 화면이 나란히 있어 직원 작성, 점주 확정, 본부 승인, 출고, 입고 확인, 클레임, 공급가 변경 공지 흐름을 직접 눌러 보며 서로 반영되는 것을 볼 수 있습니다. 발주 시스템, 주문 관리, 프로토타입.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#0b0b0d);--card:light-dark(#fff,#18181b);--ink:light-dark(#11181c,#ecedee);--mute:light-dark(#71717a,#a1a1aa);--line:light-dark(#e4e4e7,#2c2c31);--soft:light-dark(#f4f4f5,#232327);--pri:#006fee;--pri-s:light-dark(#e6f1fe,#0b2a4f);--ok:#17c964;--ok-s:light-dark(#e8faf0,#0b3320);--warn:#c4841d;--warn-s:light-dark(#fefce8,#3a2a08);--bad:#f31260;--bad-s:light-dark(#fee7ef,#3d0c1e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f4f4f5;--card:#fff;--ink:#11181c;--mute:#71717a;--line:#e4e4e7;--soft:#f4f4f5;--pri:#006fee;--pri-s:#e6f1fe;--ok:#17c964;--ok-s:#e8faf0;--warn:#c4841d;--warn-s:#fefce8;--bad:#f31260;--bad-s:#fee7ef}
+
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
@@ -125,7 +125,7 @@ label.f{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
 <style>
 #web{width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:150px minmax(0,1fr);min-height:760px}
 @media(max-width:760px){#web{grid-template-columns:minmax(0,1fr)}}
-.side{background:light-dark(#fafafa,#121215);border-right:1px solid var(--line);padding:16px 10px}
+.side{background:#fafafa;border-right:1px solid var(--line);padding:16px 10px}
 .side b{display:block;padding:4px 10px 12px;font-size:15px}
 .side button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:10px;border-radius:10px;font-weight:600;color:var(--mute);min-height:44px}
 .side .on{background:var(--pri-s);color:var(--pri)}
